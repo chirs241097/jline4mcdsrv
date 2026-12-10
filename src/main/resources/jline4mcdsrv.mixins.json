@@ -4,6 +4,7 @@
   "package": "org.chrisoft.jline4mcdsrv.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "server": [
+    "CommandsMixin",
     "DServerConsoleThreadInject",
     "DServerInject"
   ],

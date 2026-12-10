@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 import org.jline.reader.Candidate;
 import org.jline.reader.Completer;
 import org.jline.reader.LineReader;
@@ -11,22 +13,23 @@ import org.jline.reader.ParsedLine;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.commands.CommandSourceStack;
 
 public class MinecraftCommandCompleter implements Completer
 {
 	private final CommandDispatcher<CommandSourceStack> cmdDispatcher;
-	private final CommandSourceStack cmdSrc;
+	private final MinecraftServer srv;
 
-	public MinecraftCommandCompleter(CommandDispatcher<CommandSourceStack> cmdDispatcher, CommandSourceStack cmdSrc)
+	public MinecraftCommandCompleter(CommandDispatcher<CommandSourceStack> cmdDispatcher, MinecraftServer srv)
 	{
 		this.cmdDispatcher = cmdDispatcher;
-		this.cmdSrc = cmdSrc;
+		this.srv = srv;
 	}
 
 	@Override
 	public void complete(LineReader reader, ParsedLine line, List<Candidate> candidates)
 	{
+		var cmdSrc = srv.createCommandSourceStack();
+
 		//trim previous and next lines
 		String input = line.line();
 		int left = input.lastIndexOf('\n', line.cursor() - 1); left = left == -1 ? 0 : left + 1;

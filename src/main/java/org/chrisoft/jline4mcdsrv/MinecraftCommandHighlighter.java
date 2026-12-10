@@ -3,6 +3,8 @@ package org.chrisoft.jline4mcdsrv;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.ParsedCommandNode;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 import org.chrisoft.jline4mcdsrv.JLineForMcDSrvConfig.StyleColor;
 import org.jline.reader.Highlighter;
 import org.jline.reader.LineReader;
@@ -11,19 +13,18 @@ import org.jline.utils.AttributedStringBuilder;
 import org.jline.utils.AttributedStyle;
 
 import java.util.regex.Pattern;
-import net.minecraft.commands.CommandSourceStack;
 
 import static org.chrisoft.jline4mcdsrv.Console.applyMinecraftStyle;
 
 public class MinecraftCommandHighlighter implements Highlighter
 {
 	private final CommandDispatcher<CommandSourceStack> cmdDispatcher;
-	private final CommandSourceStack cmdSrc;
+	private final MinecraftServer srv;
 
-	public MinecraftCommandHighlighter(CommandDispatcher<CommandSourceStack> cmdDispatcher, CommandSourceStack cmdSrc)
+	public MinecraftCommandHighlighter(CommandDispatcher<CommandSourceStack> cmdDispatcher, MinecraftServer srv)
 	{
 		this.cmdDispatcher = cmdDispatcher;
-		this.cmdSrc = cmdSrc;
+		this.srv = srv;
 	}
 
 	private static void appendReformattedArgument(AttributedStringBuilder sb, String argument, AttributedStyle defaultStyle) {
@@ -49,6 +50,8 @@ public class MinecraftCommandHighlighter implements Highlighter
 	@Override
 	public AttributedString highlight(LineReader reader, String buffer)
 	{
+		var cmdSrc = srv.createCommandSourceStack();
+
 		StyleColor[] colors = JLineForMcDSrvMain.CONFIG.highlightColors;
 		String[] lines = buffer.split("\\n", -1);
 		AttributedStringBuilder sb = new AttributedStringBuilder();

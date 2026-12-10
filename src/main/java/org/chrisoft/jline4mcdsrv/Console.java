@@ -1,5 +1,8 @@
 package org.chrisoft.jline4mcdsrv;
 
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.dedicated.DedicatedServer;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Appender;
@@ -22,7 +25,6 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.stream.Stream;
-import net.minecraft.server.dedicated.DedicatedServer;
 
 import static java.util.stream.Collectors.collectingAndThen;
 import static java.util.stream.Collectors.toCollection;
@@ -36,13 +38,16 @@ public class Console
 		.collect(collectingAndThen(toCollection(HashSet::new), Collections::unmodifiableSet));
 
 	public static DedicatedServer server;
+	public static volatile CommandDispatcher<CommandSourceStack> commandDispatcher;
+
 	private static IOError lastError = null;
 
 	public static void run() {
 		DedicatedServer srv = Objects.requireNonNull(server); // captureServer() happens-before
+		var cmdDispatcher = Objects.requireNonNull(commandDispatcher);
 
 		do {
-			LineReader lr = buildLineReader(srv); // note: can throw IOError as well (little we can do)
+			LineReader lr = buildLineReader(cmdDispatcher, srv); // note: can throw IOError as well (little we can do)
 
 			updateLogConfig(lr);
 
@@ -76,21 +81,21 @@ public class Console
 					if (cmd.isEmpty())
 						continue;
 
-					srv.handleConsoleInput(cmd, srv.createCommandSourceStack());
+					srv.handleConsoleInput(cmd);
 
 					if (cmd.equals("stop"))
 						return;
 				}
 			} catch (EndOfFileException | UserInterruptException e) {
-				srv.handleConsoleInput("stop", srv.createCommandSourceStack());
+				srv.handleConsoleInput("stop");
 			}
 		}
 	}
 
-	private static LineReader buildLineReader(DedicatedServer srv) throws IOError {
+	private static LineReader buildLineReader(CommandDispatcher<CommandSourceStack> cmdDispatcher, DedicatedServer srv) throws IOError {
 		return LineReaderBuilder.builder()
-			.completer(new MinecraftCommandCompleter(srv.getCommands().getDispatcher(), srv.createCommandSourceStack()))
-			.highlighter(new MinecraftCommandHighlighter(srv.getCommands().getDispatcher(), srv.createCommandSourceStack()))
+			.completer(new MinecraftCommandCompleter(cmdDispatcher, srv))
+			.highlighter(new MinecraftCommandHighlighter(cmdDispatcher, srv))
 			.variable(LineReader.SECONDARY_PROMPT_PATTERN, "/")
 			.option(LineReader.Option.DISABLE_EVENT_EXPANSION, true)
 			.build();
