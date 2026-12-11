@@ -87,7 +87,7 @@ public class Console
 						return;
 				}
 			} catch (EndOfFileException | UserInterruptException e) {
-				srv.handleConsoleInput("stop");
+				srv.halt(true);
 			}
 		}
 	}
