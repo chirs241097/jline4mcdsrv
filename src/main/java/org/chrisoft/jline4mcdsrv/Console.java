@@ -37,6 +37,7 @@ public class Console
 	public static final Set<String> DEOBFUSCATING_APPENDERS = Stream.of("NotEnoughCrashesDeobfuscatingAppender", "StackDeobfAppender")
 		.collect(collectingAndThen(toCollection(HashSet::new), Collections::unmodifiableSet));
 
+	public static Thread thread;
 	public static DedicatedServer server;
 	public static volatile CommandDispatcher<CommandSourceStack> commandDispatcher;
 

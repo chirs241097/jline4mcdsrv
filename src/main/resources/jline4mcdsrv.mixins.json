@@ -6,7 +6,8 @@
   "server": [
     "CommandsMixin",
     "DServerConsoleThreadInject",
-    "DServerInject"
+    "DServerInject",
+    "MinecraftServerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
