@@ -29,6 +29,8 @@ public class MinecraftCommandCompleter implements Completer
 	public void complete(LineReader reader, ParsedLine line, List<Candidate> candidates)
 	{
 		var cmdSrc = srv.createCommandSourceStack();
+		if (cmdSrc == null)
+			return;
 
 		//trim previous and next lines
 		String input = line.line();

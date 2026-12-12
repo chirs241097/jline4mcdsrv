@@ -51,6 +51,8 @@ public class MinecraftCommandHighlighter implements Highlighter
 	public AttributedString highlight(LineReader reader, String buffer)
 	{
 		var cmdSrc = srv.createCommandSourceStack();
+		if (cmdSrc == null)
+			return new AttributedString(buffer);
 
 		StyleColor[] colors = JLineForMcDSrvMain.CONFIG.highlightColors;
 		String[] lines = buffer.split("\\n", -1);
