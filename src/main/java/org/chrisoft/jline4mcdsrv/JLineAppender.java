@@ -1,11 +1,14 @@
 package org.chrisoft.jline4mcdsrv;
 
+import net.minecraft.server.Bootstrap;
 import org.apache.logging.log4j.core.Filter;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.appender.rewrite.RewritePolicy;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.jline.reader.LineReader;
+
+import java.io.PrintWriter;
 
 import static org.chrisoft.jline4mcdsrv.Console.applyMinecraftStyle;
 
@@ -36,12 +39,26 @@ public class JLineAppender extends AbstractAppender {
 		String s = getLayout().toSerializable(event).toString();
 		if (JLineForMcDSrvMain.CONFIG.applyMinecraftStyle)
 			s = applyMinecraftStyle(s);
-		lr.getTerminal().writer().print(s);
+
+		PrintWriter writer = null;
+
+		try {
+			writer = lr.getTerminal().writer();  // throws IllegalStateException when terminal is closed (JVM is shutting down)
+			writer.print(s);
+		} catch (IllegalStateException e) {
+			// fallback to writing to stdout directly
+			Bootstrap.STDOUT.print(s);
+		}
 
 		if (lr.isReading()) {
 			lr.callWidget(lr.REDRAW_LINE);
 			lr.callWidget(lr.REDISPLAY);
 		}
-		lr.getTerminal().writer().flush();
+
+		if (writer != null) {
+			writer.flush();
+		} else {
+			Bootstrap.STDOUT.flush();
+		}
 	}
 }
