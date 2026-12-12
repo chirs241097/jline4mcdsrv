@@ -82,12 +82,18 @@ public class Console
 						continue;
 
 					srv.handleConsoleInput(cmd);
-
-					if (cmd.equals("stop"))
-						return;
 				}
 			} catch (EndOfFileException | UserInterruptException e) {
 				srv.halt(true);
+			} catch (IllegalStateException e) {
+				if (e.getMessage().equals("Terminal has been closed")) {
+					// JLine has a shutdown hook that closes the terminal, causing LineReader.readLine() to throw this exception.
+					// Other than explicitly calling Terminal.close(), this is the only way for it to be thrown,
+					// hence we can assume the server has been shutdown gracefully.
+					return;
+				} else {
+					throw e;
+				}
 			}
 		}
 	}
